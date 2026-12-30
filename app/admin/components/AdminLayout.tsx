@@ -11,6 +11,7 @@ import { OrdersTable, type OrderSummary } from "./OrdersTable";
 import { OrderDetail } from "./OrderDetail";
 import { ProductsManager, type ProductsPricesFiltersInit } from "./ProductsManager";
 import { CommissionsDashboard } from "./CommissionsDashboard";
+import type { RequestSummary } from "@/lib/request-summary";
 import { CommissionRulesManager } from "./CommissionRulesManager";
 import { StaffReferenceManager } from "./StaffReferenceManager";
 import { StoreCashflowPanel } from "./StoreCashflowPanel";
@@ -182,6 +183,7 @@ type AdminLayoutProps = {
   initialProductsPricesFilters?: ProductsPricesFiltersInit;
   commissionsData?: CommissionsData | null;
   commissionReportAggregates?: CommissionReportAggregates | null;
+  requestSummary?: RequestSummary | null;
   commissionFilterDebug?: CommissionFilterDebugSnapshot | null;
   showCommissionDebug?: boolean;
   employees: { id: string; full_name: string }[];
@@ -214,6 +216,7 @@ export function AdminLayout({
   initialProductsPricesFilters,
   commissionsData = null,
   commissionReportAggregates = null,
+  requestSummary = null,
   commissionFilterDebug = null,
   showCommissionDebug = false,
   employees,
@@ -563,6 +566,7 @@ export function AdminLayout({
                 ].join("|")}
                 commissionsData={commissionsData}
                 commissionReportAggregates={commissionReportAggregates}
+                requestSummary={requestSummary}
                 commissionFilterDebug={commissionFilterDebug}
                 showCommissionDebug={showCommissionDebug}
                 employees={employees}

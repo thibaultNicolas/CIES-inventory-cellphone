@@ -32,6 +32,7 @@ import {
   parseOrdersStoresParam,
   type OrderStatusUi,
 } from "@/lib/order-status";
+import { computeRequestSummary } from "@/lib/request-summary";
 
 type AdminUser = {
   id: string;
@@ -1137,6 +1138,16 @@ export default async function AdminPage({
   const commissionsData = commissionsPayload.commissionsData;
   const commissionReportAggregates = commissionsPayload.commissionReportAggregates;
   const commissionFilterDebug = commissionsPayload.commissionFilterDebug;
+  // Le filtre de paiement ne s'applique pas : le résumé montre tous les statuts.
+  const requestSummary =
+    section === "commissions"
+      ? computeRequestSummary(submissions, {
+          fromDate: commissionFrom,
+          toDate: commissionTo,
+          employeeFullName: commissionEmployee,
+          storeName: commissionStore,
+        })
+      : null;
 
   const ordersById = new Map<
     string,
@@ -1311,6 +1322,7 @@ export default async function AdminPage({
       initialProductsPricesFilters={initialProductsPricesFilters}
       commissionsData={commissionsData}
       commissionReportAggregates={commissionReportAggregates}
+      requestSummary={requestSummary}
       commissionFilterDebug={commissionFilterDebug}
       showCommissionDebug={showCommissionDebug}
       employees={employees}

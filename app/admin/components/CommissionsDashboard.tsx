@@ -17,6 +17,7 @@ import { useI18n } from "@/contexts/I18nContext";
 import type { CommissionsData, CommissionReportAggregates } from "./AdminLayout";
 import type { CommissionFilterDebugSnapshot } from "@/lib/commission-filter-debug";
 import { submissionLineTotal } from "@/lib/submissions";
+import type { RequestSummary } from "@/lib/request-summary";
 import { formatReportMonthLabel } from "@/lib/report-dates";
 import {
   Filter,
@@ -184,6 +185,7 @@ function buildCommissionsExportUrl(params: {
 type CommissionsDashboardProps = {
   commissionsData: CommissionsData | null;
   commissionReportAggregates: CommissionReportAggregates | null;
+  requestSummary?: RequestSummary | null;
   commissionFilterDebug?: CommissionFilterDebugSnapshot | null;
   showCommissionDebug?: boolean;
   employees: { id: string; full_name: string }[];
@@ -197,6 +199,7 @@ type CommissionsDashboardProps = {
 export function CommissionsDashboard({
   commissionsData,
   commissionReportAggregates,
+  requestSummary = null,
   commissionFilterDebug = null,
   showCommissionDebug = false,
   employees,
@@ -445,6 +448,23 @@ export function CommissionsDashboard({
     });
   };
 
+  const summaryCards = requestSummary
+    ? [
+        { label: t.admin.requestSummaryTotal, value: String(requestSummary.total), hint: t.admin.requestSummaryTotalHint },
+        { label: t.admin.requestSummaryCompleted, value: String(requestSummary.completed), hint: t.admin.requestSummaryCompletedHint },
+        { label: t.admin.requestSummaryInProgress, value: String(requestSummary.inProgress), hint: t.admin.requestSummaryInProgressHint },
+        { label: t.admin.requestSummaryCancelled, value: String(requestSummary.cancelled), hint: t.admin.requestSummaryCancelledHint },
+        {
+          label: t.admin.requestSummaryClosingRate,
+          value: new Intl.NumberFormat(locale === "en" ? "en-CA" : "fr-CA", {
+            style: "percent",
+            maximumFractionDigits: 1,
+          }).format(requestSummary.closingRatePercent / 100),
+          hint: t.admin.requestSummaryClosingRateHint,
+        },
+      ]
+    : [];
+
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
 
@@ -647,6 +667,37 @@ export function CommissionsDashboard({
           </select>
         </div>
       </section>
+
+      {summaryCards.length > 0 ? (
+        <section
+          aria-labelledby="request-summary-title"
+          className="space-y-3 rounded-card border border-foreground/10 bg-background p-4 shadow-soft"
+        >
+          <div>
+            <h3
+              id="request-summary-title"
+              className="text-sm font-semibold uppercase tracking-[0.08em] text-foreground/70"
+            >
+              {t.admin.requestSummaryTitle}
+            </h3>
+            <p className="mt-1 text-sm text-foreground/60">{t.admin.requestSummaryNote}</p>
+          </div>
+          <dl className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+            {summaryCards.map((card) => (
+              <div
+                key={card.label}
+                className="rounded-card border border-foreground/10 bg-background p-4 shadow-soft last:col-span-2 lg:last:col-span-1"
+              >
+                <dt className="text-sm font-medium text-foreground/70">{card.label}</dt>
+                <dd className="mt-2 text-2xl font-semibold tabular-nums text-brand-dark">
+                  {card.value}
+                </dd>
+                <dd className="mt-1 text-sm text-foreground/60">{card.hint}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       <section className="space-y-3 rounded-card border border-foreground/10 bg-background p-4 shadow-soft">
         <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-foreground/70">
